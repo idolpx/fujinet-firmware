@@ -150,7 +150,7 @@ endif()
 set(INCLUDE_DIRS include
     lib/compat lib/config lib/utils lib/hardware lib/clipboard
     lib/FileSystem
-    lib/tcpip lib/ftp lib/TNFSlib lib/telnet lib/fnjson lib/fnhtml lib/fntext lib/fnxml lib/charset
+    lib/tcpip lib/ftp lib/TNFSlib lib/telnet lib/display lib/fnjson lib/fnhtml lib/fntext lib/fnxml lib/charset
     lib/tinyxml2
     lib/image lib/image/atari lib/image/apple lib/image/coco lib/image/msdos lib/image/tms9918
     lib/image/v9938 lib/image/zxspectrum lib/image/c64
@@ -442,6 +442,7 @@ set(SOURCES src/main.cpp
     lib/media/disk/Apple2MG.h lib/media/disk/Apple2MG.cpp
     lib/media/disk/ATRMedia.h lib/media/disk/ATRMedia.cpp
     lib/media/disk/XEXMedia.h lib/media/disk/XEXMedia.cpp
+    lib/media/disk/ATXMedia.h lib/media/disk/ATXMedia.cpp
     lib/media/disk/HD20Media.h lib/media/disk/HD20Media.cpp
     lib/media/disk/DiskCopy42Media.h lib/media/disk/DiskCopy42Media.cpp
     lib/media/disk/MacDriveMedia.h lib/media/disk/MacDriveMedia.cpp

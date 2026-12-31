@@ -672,6 +672,36 @@ endif()
 
 add_test(NAME xexmedia_tests COMMAND xexmedia_tests)
 
+# The Atari ATX image, opened from a real file.
+add_executable(atxmedia_tests
+    ATXMediaTests.cpp
+    ${CMAKE_SOURCE_DIR}/lib/media/media.cpp
+    ${CMAKE_SOURCE_DIR}/lib/media/disk/DiskMedia.cpp
+    ${CMAKE_SOURCE_DIR}/lib/media/disk/ATXMedia.cpp
+)
+
+target_compile_definitions(atxmedia_tests PRIVATE UNIT_TESTS FNIO_IS_STDIO)
+target_compile_options(atxmedia_tests PRIVATE -U${FUJINET_BUILD_PLATFORM})
+
+target_include_directories(atxmedia_tests PRIVATE
+    ${CMAKE_SOURCE_DIR}/include/
+    ${CMAKE_SOURCE_DIR}/lib/
+    ${CMAKE_SOURCE_DIR}/lib/compat/
+    ${CMAKE_SOURCE_DIR}/lib/fuji/
+    ${CMAKE_SOURCE_DIR}/lib/hardware/
+    ${CMAKE_SOURCE_DIR}/lib/media/
+    ${CMAKE_SOURCE_DIR}/lib/media/disk/
+    ${CMAKE_SOURCE_DIR}/lib/FileSystem/
+    ${CMAKE_SOURCE_DIR}/lib/utils/
+    ${CMAKE_SOURCE_DIR}/components_pc/   # doctest
+)
+
+if(WIN32)
+    target_link_libraries(atxmedia_tests PRIVATE ws2_32)
+endif()
+
+add_test(NAME atxmedia_tests COMMAND atxmedia_tests)
+
 # The Macintosh volume, drive, and DiskCopy 4.2 images an HD20 reads.
 add_executable(hd20media_tests
     HD20MediaTests.cpp
@@ -1181,6 +1211,7 @@ if(FUJINET_TARGET STREQUAL "ATARI")
     ${CMAKE_SOURCE_DIR}/lib/media/disk/BlockMedia.cpp
     ${CMAKE_SOURCE_DIR}/lib/media/disk/ATRMedia.cpp
     ${CMAKE_SOURCE_DIR}/lib/media/disk/XEXMedia.cpp
+    ${CMAKE_SOURCE_DIR}/lib/media/disk/ATXMedia.cpp
     ${CMAKE_SOURCE_DIR}/lib/media/atari/diskType.cpp
     ${CMAKE_SOURCE_DIR}/lib/media/atari/diskTypeAtr.cpp
     ${CMAKE_SOURCE_DIR}/lib/media/atari/diskTypeAtx.cpp
@@ -1822,6 +1853,7 @@ if(FUJINET_TARGET STREQUAL "IEC")
     ${CMAKE_SOURCE_DIR}/lib/device/iec/
     ${CMAKE_SOURCE_DIR}/lib/bus/iec/
     ${CMAKE_SOURCE_DIR}/lib/meatloaf/
+    ${CMAKE_SOURCE_DIR}/lib/display/
     ${CMAKE_SOURCE_DIR}/lib/device/NDevice/
     ${CMAKE_SOURCE_DIR}/lib/task/
     ${CMAKE_SOURCE_DIR}/lib/network-protocol/
@@ -1940,6 +1972,20 @@ if(UNIX)
       --sysroot "${CMAKE_OSX_SYSROOT}")
   set_tests_properties(webdav_transfer_tests PROPERTIES TIMEOUT 300)
 endif()
+
+# What the LED strip shows, over a stand-in for Espressif's led_strip component.
+add_executable(display_leds_tests
+    DisplayLEDsTests.cpp
+    ${CMAKE_SOURCE_DIR}/lib/display/displayLEDs.cpp
+)
+target_compile_definitions(display_leds_tests PRIVATE UNIT_TESTS)
+target_include_directories(display_leds_tests PRIVATE
+    ${CMAKE_SOURCE_DIR}/tests/display_stubs/
+    ${CMAKE_SOURCE_DIR}/include/
+    ${CMAKE_SOURCE_DIR}/lib/display/
+    ${CMAKE_SOURCE_DIR}/components_pc/   # doctest
+)
+add_test(NAME display_leds_tests COMMAND display_leds_tests)
 
 # The Apple II and Macintosh GCR encoding, checked against a separate decoder.
 add_executable(apple_gcr_codec_tests
@@ -2096,6 +2142,24 @@ if(WIN32)
   target_link_libraries(afp_socket_tests PRIVATE ws2_32)
 endif()
 add_test(NAME afp_socket_tests COMMAND afp_socket_tests)
+
+# libsmb2's smb2_close() on a failed connection, in the ESP32 and the PC copy.
+foreach(copy components components_pc)
+  add_executable(smb_close_tests_${copy} SmbCloseTests.cpp SmbCloseFake.c)
+  target_include_directories(smb_close_tests_${copy} PRIVATE
+      ${CMAKE_SOURCE_DIR}/${copy}/libsmb2/lib/
+      ${CMAKE_SOURCE_DIR}/${copy}/libsmb2/include/
+      ${CMAKE_SOURCE_DIR}/${copy}/libsmb2/include/smb2/
+      ${CMAKE_SOURCE_DIR}/components_pc/   # doctest
+  )
+  target_compile_definitions(smb_close_tests_${copy} PRIVATE _GNU_SOURCE HAVE_STDINT_H HAVE_POLL_H)
+  if(WIN32)
+    # As libsmb2's own CMakeLists.txt: MinGW has no poll.h
+    target_include_directories(smb_close_tests_${copy} PRIVATE ${CMAKE_SOURCE_DIR}/components_pc/libsmb2/include/msvc/)
+    target_compile_definitions(smb_close_tests_${copy} PRIVATE WIN32_LEAN_AND_MEAN)
+  endif()
+  add_test(NAME smb_close_tests_${copy} COMMAND smb_close_tests_${copy})
+endforeach()
 
 # What afpfs-ng leaves open after an error, over a loopback socket.
 add_executable(afp_open_tests
